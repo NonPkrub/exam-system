@@ -1,0 +1,57 @@
+<div class="topbar">
+    <span class="topbar-title">IT 08-1</span>
+    <span class="topbar-app">EXAM MANAGER</span>
+</div>
+
+<div class="shell">
+    <div class="ph">
+        <div>
+            <div class="ph-id">IT 08-1</div>
+            <div class="ph-title">รายการข้อสอบ</div>
+        </div>
+        <button class="btn btn-add" (click)="goAdd()">+ เพิ่มข้อสอบ</button>
+    </div>
+
+    @if (error) {
+    <div class="error-msg">⚠️ {{ error }}</div>
+    }
+
+    @if (loading) {
+    <div class="loading">📦 กำลังโหลดข้อมูล...</div>
+    } @else {
+    <div class="q-list">
+        @for (q of questions; track q.id) {
+        <div class="q-card" [id]="'qc-' + q.id">
+            <div class="q-header">
+                <span class="q-num">ข้อ {{ q.number }}</span>
+                <span class="q-text">{{ q.text }}</span>
+                <button class="btn-del" (click)="delete(q.id)">🗑 ลบ</button>
+            </div>
+
+            <div class="q-choices">
+                <div class="choice" [class.picked]="picked[q.id] === 1" (click)="pick(q.id, 1)">
+                    <span class="cl">A</span><span>{{ q.choice1 }}</span>
+                </div>
+                <div class="choice" [class.picked]="picked[q.id] === 2" (click)="pick(q.id, 2)">
+                    <span class="cl">B</span><span>{{ q.choice2 }}</span>
+                </div>
+                <div class="choice" [class.picked]="picked[q.id] === 3" (click)="pick(q.id, 3)">
+                    <span class="cl">C</span><span>{{ q.choice3 }}</span>
+                </div>
+                <div class="choice" [class.picked]="picked[q.id] === 4" (click)="pick(q.id, 4)">
+                    <span class="cl">D</span><span>{{ q.choice4 }}</span>
+                </div>
+            </div>
+        </div>
+        } @empty {
+        <div class="empty">
+            <div class="empty-icon">📋</div>
+            <p>ยังไม่มีข้อมูลข้อสอบในระบบ</p>
+            <button class="btn btn-add" (click)="goAdd()">เริ่มเพิ่มข้อสอบ</button>
+        </div>
+        }
+    </div>
+    }
+</div>
+
+<div id="toasts"></div>

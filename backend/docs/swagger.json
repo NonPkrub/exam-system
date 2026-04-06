@@ -1,0 +1,195 @@
+{
+    "schemes": [
+        "http"
+    ],
+    "swagger": "2.0",
+    "info": {
+        "description": "REST API for managing exam questions — IT 08\nArchitecture: Hexagonal | Framework: Fiber v3 | ORM: GORM | DB: PostgreSQL",
+        "title": "Exam App API",
+        "contact": {},
+        "version": "1.0"
+    },
+    "host": "localhost:8080",
+    "basePath": "/api",
+    "paths": {
+        "/questions": {
+            "get": {
+                "description": "Returns all exam questions ordered by running number (IT 08-1)",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "questions"
+                ],
+                "summary": "List all questions",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/exam-app_domain_entity.Question"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/exam-app_domain_dto.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Add a new exam question with 4 choices (IT 08-2 → บันทึก)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "questions"
+                ],
+                "summary": "Create a question",
+                "parameters": [
+                    {
+                        "description": "Question payload",
+                        "name": "question",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/exam-app_domain_dto.CreateQuestionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/exam-app_domain_entity.Question"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/exam-app_domain_dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/exam-app_domain_dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/questions/{id}": {
+            "delete": {
+                "description": "Delete question by ID then renumber remaining questions sequentially",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "questions"
+                ],
+                "summary": "Delete a question",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Question ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/exam-app_domain_dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/exam-app_domain_dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/exam-app_domain_dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "exam-app_domain_dto.CreateQuestionRequest": {
+            "type": "object",
+            "properties": {
+                "choice1": {
+                    "type": "string",
+                    "example": "1"
+                },
+                "choice2": {
+                    "type": "string",
+                    "example": "2"
+                },
+                "choice3": {
+                    "type": "string",
+                    "example": "3"
+                },
+                "choice4": {
+                    "type": "string",
+                    "example": "4"
+                },
+                "text": {
+                    "type": "string",
+                    "example": "X + 2 = 4 จงหาค่า X"
+                }
+            }
+        },
+        "exam-app_domain_dto.ErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string",
+                    "example": "question not found"
+                }
+            }
+        },
+        "exam-app_domain_entity.Question": {
+            "type": "object",
+            "properties": {
+                "choice1": {
+                    "type": "string"
+                },
+                "choice2": {
+                    "type": "string"
+                },
+                "choice3": {
+                    "type": "string"
+                },
+                "choice4": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "number": {
+                    "type": "integer"
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        }
+    }
+}

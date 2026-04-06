@@ -1,0 +1,66 @@
+<div class="topbar">
+    <span class="topbar-title">IT 08-2</span>
+    <span class="topbar-app">EXAM MANAGER</span>
+</div>
+
+<div class="shell">
+    <div class="ph">
+        <div>
+            <div class="ph-id">IT 08-2</div>
+            <div class="ph-title">เพิ่มข้อสอบ</div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <form [formGroup]="form">
+            <div class="field">
+                <label class="flabel">คำถาม <em>*</em></label>
+                <input class="finput" [class.err]="isInvalid('text')" formControlName="text"
+                    placeholder="กรอกข้อความคำถาม..." />
+                @if (isInvalid('text')) {
+                <div class="errmsg">กรุณากรอกคำถาม</div>
+                }
+            </div>
+
+            <div class="field">
+                <label class="flabel">ตัวเลือก <em>*</em></label>
+                <div class="cgrid">
+                    <div class="cwrap">
+                        <span class="ctag">A</span>
+                        <input class="finput" [class.err]="isInvalid('choice1')" formControlName="choice1"
+                            placeholder="ตัวเลือกที่ 1" />
+                    </div>
+                    <div class="cwrap">
+                        <span class="ctag">B</span>
+                        <input class="finput" [class.err]="isInvalid('choice2')" formControlName="choice2"
+                            placeholder="ตัวเลือกที่ 2" />
+                    </div>
+                    <div class="cwrap">
+                        <span class="ctag">C</span>
+                        <input class="finput" [class.err]="isInvalid('choice3')" formControlName="choice3"
+                            placeholder="ตัวเลือกที่ 3" />
+                    </div>
+                    <div class="cwrap">
+                        <span class="ctag">D</span>
+                        <input class="finput" [class.err]="isInvalid('choice4')" formControlName="choice4"
+                            placeholder="ตัวเลือกที่ 4" />
+                    </div>
+                </div>
+                @if (choicesInvalid()) {
+                <div class="errmsg">กรุณากรอกตัวเลือกทั้ง 4 ข้อ</div>
+                }
+            </div>
+
+            <hr class="divider" />
+
+            <div class="factions">
+                <button class="btn btn-cancel" type="button" (click)="onCancel()">
+                    ยกเลิก
+                </button>
+                <button class="btn btn-save" type="button" (click)="onSave()" [disabled]="submitting">
+                    💾 บันทึก
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

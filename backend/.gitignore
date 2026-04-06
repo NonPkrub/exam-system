@@ -1,0 +1,18 @@
+# Binary
+bin/
+
+# Environment
+.env
+
+# Coverage
+coverage.out
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+vendor/

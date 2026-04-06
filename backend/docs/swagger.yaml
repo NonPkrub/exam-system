@@ -1,0 +1,132 @@
+basePath: /api
+definitions:
+  exam-app_domain_dto.CreateQuestionRequest:
+    properties:
+      choice1:
+        example: "1"
+        type: string
+      choice2:
+        example: "2"
+        type: string
+      choice3:
+        example: "3"
+        type: string
+      choice4:
+        example: "4"
+        type: string
+      text:
+        example: X + 2 = 4 จงหาค่า X
+        type: string
+    type: object
+  exam-app_domain_dto.ErrorResponse:
+    properties:
+      error:
+        example: question not found
+        type: string
+    type: object
+  exam-app_domain_entity.Question:
+    properties:
+      choice1:
+        type: string
+      choice2:
+        type: string
+      choice3:
+        type: string
+      choice4:
+        type: string
+      id:
+        type: integer
+      number:
+        type: integer
+      text:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: |-
+    REST API for managing exam questions — IT 08
+    Architecture: Hexagonal | Framework: Fiber v3 | ORM: GORM | DB: PostgreSQL
+  title: Exam App API
+  version: "1.0"
+paths:
+  /questions:
+    get:
+      description: Returns all exam questions ordered by running number (IT 08-1)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/exam-app_domain_entity.Question'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/exam-app_domain_dto.ErrorResponse'
+      summary: List all questions
+      tags:
+      - questions
+    post:
+      consumes:
+      - application/json
+      description: Add a new exam question with 4 choices (IT 08-2 → บันทึก)
+      parameters:
+      - description: Question payload
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/exam-app_domain_dto.CreateQuestionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/exam-app_domain_entity.Question'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/exam-app_domain_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/exam-app_domain_dto.ErrorResponse'
+      summary: Create a question
+      tags:
+      - questions
+  /questions/{id}:
+    delete:
+      description: Delete question by ID then renumber remaining questions sequentially
+      parameters:
+      - description: Question ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/exam-app_domain_dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/exam-app_domain_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/exam-app_domain_dto.ErrorResponse'
+      summary: Delete a question
+      tags:
+      - questions
+schemes:
+- http
+swagger: "2.0"

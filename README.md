@@ -1,163 +1,89 @@
-# IT 08 — Exam Manager
+# Exam Manager
 
-ระบบจัดการข้อสอบ สร้างด้วย Angular 21 + Go (Fiber v3) + PostgreSQL 18
+A full-stack app for managing exam questions: list them, add new ones, and serve them through a documented REST API.
 
----
+**Backend:** Go 1.26, Fiber v3, GORM, PostgreSQL 18, Swagger · **Frontend:** Angular 21, PrimeNG · **Run:** Docker Compose
 
-## 📋 Requirements
-
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) 
-- [Docker Compose](https://docs.docker.com/compose/)
-
-สำหรับรันแบบ local (ไม่ใช้ Docker):
-- Go 1.26+
-- Node.js 24+
-- PostgreSQL 18
-
----
-
-## 🚀 การติดตั้งและรัน
-
-### วิธีที่ 1 — Docker (แนะนำ)
+## Quick start
 
 ```bash
-# 1. Clone repository
-git clone <repo-url>
-cd <repo-name>
-
-# 2. สร้างไฟล์ .env
+git clone https://github.com/NonPkrub/exam-system.git
+cd exam-system
 cp backend/.env.example backend/.env
-
-# 3. รัน full stack
 docker-compose up --build
 ```
 
-เข้าใช้งาน:
-- **Frontend** → http://localhost:4200
-- **Backend API** → http://localhost:8080
-- **Swagger UI** → http://localhost:8080/swagger/
-- **Health Check** → http://localhost:8080/health
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:4200 |
+| Backend API | http://localhost:8080 |
+| Swagger UI | http://localhost:8080/swagger/ |
+| Health check | http://localhost:8080/health |
 
-หยุดและลบ containers:
-```bash
-docker-compose down -v
+Stop and clean up with `docker-compose down -v`.
+
+## Architecture
+
+The backend follows hexagonal architecture, so business rules don't depend on Fiber or the database:
+
+```
+adapter/http  ──►  usecase  ──►  domain/port  ◄──  adapter/postgres
+ (Fiber)          (logic)       (interfaces)        (GORM)
 ```
 
----
+- `domain/entity`: entities and their validation
+- `domain/port`: interfaces the use cases depend on
+- `usecase`: application logic
+- `adapter/http`: Fiber handlers and routes (driving side)
+- `adapter/postgres`: GORM repository (driven side)
+- `infrastructure`: DB connection and seed data
 
-### วิธีที่ 2 — Local Development
+Swapping PostgreSQL for another store means writing a new adapter. The use cases don't change.
 
-**Backend:**
-```bash
-cd backend
-cp .env.example .env      # แก้ค่าตามต้องการ
-go mod tidy
-go run ./cmd/api/main.go
-```
+The frontend uses Angular feature modules: `exam-list` (question list page) and `exam-form` (add-question page), with HTTP calls kept in `core/services`.
 
-**Frontend:**
-```bash
-cd frontend
-npm install
-npm start                 # รันที่ http://localhost:4200
-```
+## Tests
 
----
+Unit tests cover the domain, use cases and HTTP handlers: entities and use cases at 100% statement coverage, handlers at 84.6%. The Postgres adapter is not covered yet.
 
-## 🧪 การรัน Tests
-
-**Backend:**
 ```bash
 cd backend
 go test ./domain/... ./usecase/... ./adapter/... -v -cover
 ```
 
-ดู coverage report:
+Coverage report:
+
 ```bash
 go test ./domain/... ./usecase/... ./adapter/... -coverprofile=coverage.out
 go tool cover -html=coverage.out
 ```
 
-**Frontend:**
+Frontend: `cd frontend && npm test`
+
+## Run without Docker
+
+Needs Go 1.26+, Node.js 24+ and PostgreSQL 18.
+
 ```bash
-cd frontend
-npm test
+# backend
+cd backend && cp .env.example .env && go mod tidy && go run ./cmd/api/main.go
+
+# frontend
+cd frontend && npm install && npm start
 ```
 
----
-
-## 📁 โครงสร้างโปรเจกต์
+## Project layout
 
 ```
-.
-├── backend/                        # Go + Fiber v3
-│   ├── adapter/
-│   │   ├── http/
-│   │   │   ├── handler/
-│   │   │   │   ├── question_handler.go
-│   │   │   │   └── question_handler_test.go
-│   │   │   └── router.go
-│   │   └── postgres/
-│   │       └── question_repo.go
-│   ├── cmd/api/
-│   │   └── main.go
-│   ├── domain/
-│   │   ├── dto/
-│   │   ├── entity/
-│   │   │   ├── question.go
-│   │   │   └── question_test.go
-│   │   └── port/
-│   ├── infrastructure/
-│   │   ├── db.go
-│   │   └── seeder.go
-│   ├── usecase/
-│   │   ├── question_usecase.go
-│   │   └── question_usecase_test.go
-│   ├── .env.example
-│   ├── Dockerfile
-│   └── go.mod
-│
-├── frontend/                       # Angular 21
-│   ├── src/app/
-│   │   ├── core/
-│   │   │   ├── models/
-│   │   │   └── services/
-│   │   └── modules/
-│   │       ├── exam-form/          # IT 08-2 หน้าเพิ่มข้อสอบ
-│   │       └── exam-list/          # IT 08-1 หน้ารายการข้อสอบ
-│   ├── Dockerfile
-│   └── package.json
-│
-├── docker-compose.yml
-└── README.md
+backend/
+  adapter/http/      handlers + router
+  adapter/postgres/  GORM repository
+  cmd/api/           entry point
+  domain/            entities, DTOs, ports
+  infrastructure/    DB + seeder
+  usecase/           business logic
+frontend/
+  src/app/core/      models, services
+  src/app/modules/   exam-list, exam-form
+docker-compose.yml
 ```
-
----
-
-## 🏗️ Architecture
-
-**Backend** ใช้ **Hexagonal Architecture**:
-- `domain/entity` — Business entities & validation
-- `domain/port` — Interfaces (ports)
-- `usecase` — Application/business logic
-- `adapter/http` — HTTP driving adapter (Fiber)
-- `adapter/postgres` — DB driven adapter (GORM)
-- `infrastructure` — DB connection
-
-**Frontend** ใช้ **Angular Feature Modules**:
-- `core/services` — HTTP services
-- `modules/exam-list` — IT 08-1
-- `modules/exam-form` — IT 08-2
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | Angular 21, PrimeNG |
-| Backend | Go 1.26, Fiber v3 |
-| ORM | GORM |
-| Database | PostgreSQL 18 |
-| API Docs | Swagger (swaggo) |
-| Container | Docker, Docker Compose |
